@@ -63,6 +63,15 @@ const develop=filterPass(`
  }
  void main(){
   vec3 sceneColor=texture2D(tex,v).rgb;
+  // Without MSAA, soften only high-contrast edges along the gentler gradient.
+  ${frameTarget.samples===0?`
+  vec2 px=1./dim;
+  vec3 l=texture2D(tex,v-vec2(px.x,0.)).rgb,r=texture2D(tex,v+vec2(px.x,0.)).rgb;
+  vec3 u=texture2D(tex,v+vec2(0.,px.y)).rgb,b=texture2D(tex,v-vec2(0.,px.y)).rgb;
+  float dx=abs(luma(l)-luma(r)),dy=abs(luma(u)-luma(b));
+  vec3 along=mix(l+r,u+b,smoothstep(-.08,.08,dx-dy))*.5;
+  sceneColor=mix(sceneColor,along,.34*smoothstep(.055,.25,max(dx,dy)));
+  `:''}
   float depth=texture2D(zt,v).r;
   vec4 world=inversePV*vec4(v*2.-1.,depth*2.-1.,1.);
   vec3 P=world.xyz/world.w;
@@ -72,6 +81,11 @@ const develop=filterPass(`
   float span=length(P-eye);
   bool pavement=depth<.999998 && abs(P.y-level-.017)<(.094+.000002*span*span);
   vec2 uv=P.xz;
+  if(climate==0.&&pavement){
+   vec2 wind=vec2(.00089,.00021)*time;
+   float shadow=smoothstep(.40,.72,texture2D(atlas,uv*.0047+wind+.28).r);
+   sceneColor*=mix(vec3(1.),vec3(.78,.83,.92),shadow);
+  }
   if(pavement && (climate==2.||climate==3.)){
    vec3 salt=texture2D(atlas,uv*.197).rgb;
    vec2 stadium=vec2(max(abs(uv.x-13.)-40.,0.),uv.y-4.5);
@@ -86,19 +100,21 @@ const develop=filterPass(`
     vec3 reflected=texture2D(mirrored,pos).rgb*.41;
     reflected+=(texture2D(mirrored,pos+blur).rgb+texture2D(mirrored,pos-blur).rgb)*.215;
     reflected+=(texture2D(mirrored,pos-2.33*blur).rgb+texture2D(mirrored,pos+2.33*blur).rgb)*.08;
-    float grazing=pow(1.-abs(V.y),3.55);
+    float grazing=pow(max(0.,1.-abs(V.y)),3.55);
     float sheen=(.14+.39*grazing+.38*strength)*(1.-.87*turf);
     float damp=.54+.28*turf;
     sceneColor=mix(sceneColor*damp,reflected*.91,clamp(sheen,0.,.83))+.065*length(rings)*vec3(.67,.84,1.);
    }else{
     float brightness=luma(sceneColor);
     vec3 cover=vec3(.664,.773,.92)*(.84+.17*salt.r+.10*low+.14*brightness);
-    float fresh=clamp(.55+.33*low+.21*salt.r-.14*turf,0.,.96);
+    float fresh=clamp(.37+.41*low+.22*salt.r-.16*turf,0.,.88);
+    // Preserve cast shadows and avoid a luminous white ring under trees.
+    cover*=mix(.57,1.,smoothstep(.04,.65,brightness));
     if(P.y>.039&&brightness>.41)fresh*=.37;
     sceneColor=mix(sceneColor,cover,fresh);
    }
   }
-  vec2 offset=vec2(.006)*(1920./dim.x);
+  vec2 offset=vec2(7.)/dim;
   vec4 halo=texture2D(radiance,v)*.38;
   halo+=(texture2D(radiance,v+offset)+texture2D(radiance,v-offset)+texture2D(radiance,v+vec2(offset.x,-offset.y))+texture2D(radiance,v+vec2(-offset.x,offset.y)))*.155;
   vec2 sunRel=(v-orbUV.xy)*aspect;
@@ -119,7 +135,7 @@ const develop=filterPass(`
    vec2 a=(v-.5)*aspect;
    c+=vec3(.12,.17,.09)*live*.21*exp(-50.*length(a+axis*.74));
   }
-  if(climate==0.)c=(c*vec3(1.025,1.024,1.012)-.007)*1.072;
+  if(climate==0.)c=(c*vec3(1.025,1.024,1.012)-.004)*1.035;
   if(dusk==1.)c=c*vec3(1.08,1.017,.95)+vec3(.004,.003,.011);
   if(climate==2.)c*=vec3(.982,1.011,1.049);
   if(rain==1.)c=c*vec3(.95,1.008,1.07)+vec3(.001,.005,.008);
@@ -130,8 +146,8 @@ const develop=filterPass(`
    c+=hot*.147*shine*(.37+rough*.62)*mix(.17,1.,smoothstep(20.3,21.,r))*exp(-abs(V.y-.187)*5.);
   }
   float vignette=dot(v-.5,v-.5);
-  c*=1.-.47*vignette;
-  c=film(mix(vec3(luma(c)),c,1.062));
+  c*=1.-.26*vignette;
+  c=film(mix(vec3(luma(c)),c,1.015));
   gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
  }`)
@@ -171,4 +187,3 @@ function renderWorld(){
  renderer.setRenderTarget(glowTarget);renderer.render(scattered,ffCam)
  renderer.setRenderTarget(null);renderer.render(develop,ffCam)
 }
-

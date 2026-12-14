@@ -106,14 +106,29 @@ window.addEventListener('keydown',e=>{
  else if(k==='KeyP')snapshot()
 })
 window.addEventListener('keyup',e=>keys.delete(e.code))
-let resolution=software?.8:Math.min(devicePixelRatio,mobile?1.44:1.7)
+let ceiling=software?.9:Math.min(devicePixelRatio,mobile?1.8:1.7)
+let resolution=ceiling
 function resize(){
- let w=innerWidth,h=innerHeight
+ const {w,h}=fitStage()
  renderer.setPixelRatio(Math.min(resolution,Math.sqrt((mobile?2350000:3900000)/(w*h))))
  renderer.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()
 }
-window.addEventListener('resize',resize)
-let time=0,then=0,frames=0,slow=0,restoring=false,ready=false
+window.addEventListener('resize',()=>{quiet();resize()})
+window.addEventListener('pageshow',()=>{if(sceneReady)resize()})
+let time=0,then=0,frames=0,slow=0,fast=0,restoring=false,ready=false
+// Track sustained changes (especially the reflection pass in rain).
+// A longer recovery window keeps marginal devices from oscillating.
+function adaptQuality(dt){
+ if(software||frames++<35||dt<=0)return
+ slow=dt>.044?slow+1:Math.max(0,slow-2)
+ fast=dt<.027?fast+1:Math.max(0,fast-6)
+ let next=resolution
+ if(slow>=30)next=Math.max(.76,resolution*.84)
+ else if(fast>=210)next=Math.min(ceiling,resolution*1.1)
+ if(next===resolution)return
+ resolution=next;slow=fast=frames=0
+ resize()
+}
 function hideBoot(){
  $('boot').style.opacity='0'
  setTimeout(()=>{if(!restoring)$('boot').hidden=true},550)
@@ -122,7 +137,7 @@ view.addEventListener('webglcontextlost',e=>{
  e.preventDefault();restoring=true;quiet();$('boot').hidden=false;$('boot').style.opacity='1';$('boot').innerHTML='<b>正在恢复校园画面</b><p>将自动调低渲染分辨率</p><i></i>'
 })
 view.addEventListener('webglcontextrestored',()=>{
- resolution=Math.min(.82,resolution);resize();renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;restoring=false;ready=false;then=0
+ ceiling=resolution=Math.min(.82,resolution);resize();renderer.shadowMap.enabled=true;renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;restoring=false;ready=false;then=0
 })
 function render(t){
  requestAnimationFrame(render)
@@ -130,6 +145,7 @@ function render(t){
  let dt=then?Math.min(software?.24:.1,(t-then)/1000):0
  then=t
  if(modal)return
+ adaptQuality(dt)
  time+=dt
  if(screening)advanceScreening(dt)
  else{
@@ -139,11 +155,6 @@ function render(t){
  wind(screening?screening.t+2.05:time)
  renderWorld()
  if(!ready){ready=true;hideBoot()}
- if(frames>35&&frames<260){
- slow=dt>.045?slow+1:Math.max(0,slow-2)
- if(slow>32&&resolution>.77){resolution=Math.max(.76,resolution*.81);slow=0;resize()}
- }
- frames++
 }
 let sceneReady=false
 async function init(){
@@ -160,4 +171,3 @@ async function init(){
  requestAnimationFrame(render)
 }
 requestAnimationFrame(()=>setTimeout(init,24))
-

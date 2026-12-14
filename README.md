@@ -1,6 +1,12 @@
 # 云游拜泉一中
 
-**拜泉县第一中学 · 四景漫游版 v1.2.0**　|　Three.js　|　MIT
+[直接进入校园](https://actear.github.io/baiquan/) · [原作者 Feiye-Ye 的项目](https://github.com/Feiye-Ye/baiquan-campus) · [离线版](./game/campus.html)
+
+这是 actear 基于 [Feiye-Ye 的四景漫游版 v1.2.0](https://github.com/Feiye-Ye/baiquan-campus/releases/tag/v1.2.0) 做的改版。喜欢这个校园的话，欢迎到[原仓库](https://github.com/Feiye-Ye/baiquan-campus)点个 Star。
+
+手机打开后横过来就能玩。微信窗口保持竖屏时，游戏会自己转成横屏，摇杆、拖动视角和点球瞄准也跟着转。这个版本还调整了教学楼窗户的反光和灯光、操场草坪和跑道、雨雪天的明暗，以及留影时显示的地点。
+
+![游戏里夕阳下的拜泉一中教学楼和操场](./src/baiquan-campus.webp)
 
 从校门走到孔子像，绕着红色跑道走一圈，再去东侧篮球场投篮。切换晴天、雨天、夕阳和雪天，或从天气菜单进入「光影巡游」，看看同一个操场在四种光照下的变化。
 
@@ -15,7 +21,7 @@
 2. 把下载的 `campus.html` 保存在本地，双击后用支持 WebGL 2 的浏览器打开。建议开启硬件加速并横屏体验。
 3. 也可以在仓库首页选择 **Code → Download ZIP**，解压后进入 `game` 文件夹，打开 `campus.html`。
 
-游戏、Three.js 和场景都在同一个文件里，游玩无需安装 Node.js。部分手机文件预览器无法执行网页脚本，遇到这种情况可在电脑浏览器打开，或将该文件放到静态网页服务器上访问。
+游戏、Three.js、场景和加载封面都在同一个文件里，游玩无需安装 Node.js。博客和资料链接需要联网。手机文件预览器如果打不开，可以直接用[网页版](https://actear.github.io/baiquan/)。
 
 ## 怎样逛校园
 
@@ -42,7 +48,7 @@ npm run build
 npm run check
 ```
 
-首次安装依赖需要网络或已有的 npm 缓存。构建会更新 [game/campus.html](./game/campus.html)。`npm run check` 会重新编译并比对结果，不会写入文件。要核对下载的原版，在 `npm ci` 后直接运行 `npm run check`。
+首次安装依赖需要网络或已有的 npm 缓存。构建会把 [加载封面](./src/baiquan-campus.webp) 和脚本打包进 [game/campus.html](./game/campus.html)。`npm run check` 会重新编译并比对结果，不会写入文件。如果只想核对下载的 HTML 和本仓库源码是否一致，在 `npm ci` 后直接运行 `npm run check`。
 
 [源代码目录](./src/)中的 [index.html](./src/index.html) 是页面模板。请修改模板和下列脚本，再运行构建命令。
 

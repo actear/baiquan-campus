@@ -18,7 +18,9 @@ const script = esbuild.buildSync({
   legalComments: 'none',
   charset: 'utf8'
 }).outputFiles[0].text
-const template = read('src/index.html')
+// Include the loading image so game/campus.html can be moved and played offline.
+const cover = fs.readFileSync(path.join(__dirname, 'src/baiquan-campus.webp')).toString('base64')
+const template = read('src/index.html').replace('url(baiquan-campus.webp)', 'url(data:image/webp;base64,' + cover + ')')
 const marker = '/*APP*/'
 if (template.split(marker).length !== 2) throw Error('Expected one script insertion point')
 const html = template.replace(marker, () =>

@@ -44,7 +44,7 @@ const trunk=new T.CylinderGeometry(.58,1,1,8)
 function tree(x,z,h,pine=false,detail=1){
  let y=floorY(x,z),bark=pick(['#665348','#675244','#5c5044','#57493a']),radius=h*(pine?.013:.024)
  function pt(a,b,c){return [x+a*h,y+b*h,z+c*h]}
- shade(x,y+.029,z,h*.8,h*.79)
+ shade(x,y+.044,z,h*.8,h*.79)
  if(detail>0){
  solid(x,z,radius*1.9,radius*1.9,h*.55)
  plantCenters.push([x,z,pine])
@@ -58,7 +58,7 @@ function tree(x,z,h,pine=false,detail=1){
  let n=detail?64:27
  for(let j=0;j<n;j++){
  let t=j/n,ang=j*2.39,w=mix(.32,.041,t)*rn(.83,1.17),u=.239+t*.751
- let color=pick(['#a3bd87','#8ea569','#abc894','#819e7c'])
+ let color=new T.Color(pick(['#a3bd87','#8ea569','#abc894','#819e7c'])).multiplyScalar(.72+.39*t)
  put(quad,pineMat,...pt(sin(ang)*w*.26,u,cos(ang)*w*.26),h*w*1.28,h*w*1.11,1,color,[-1.16-t*.8,ang,0,'YXZ'],true,true)
  }
  for(let k=0;k<4;k++)put(quad,pineMat,...pt(0,.91,0),h*.127,h*.23,1,'#98b37a',k*.78)
@@ -75,7 +75,7 @@ function tree(x,z,h,pine=false,detail=1){
  }
  for(let k=0;k<(detail?6:4);k++){
  let ang=rn(0,TAU),size=rn(.29,.52)
- put(quad,leafMat,C[0]+rn(-.075,.075)*h,C[1]+rn(-.085,.095)*h,C[2]+rn(-.076,.076)*h,h*size,h*size,1,pick(['#a4af5e','#c6b961','#8ea151','#c5ce87','#89a751','#8ea777']),[rn(-1.4,1.4),ang,rn(-1,1),'YXZ'],true,true,1)
+ put(quad,leafMat,C[0]+rn(-.075,.075)*h,C[1]+rn(-.085,.095)*h,C[2]+rn(-.076,.076)*h,h*size,h*size,1,new T.Color(pick(['#a4af5e','#c6b961','#8ea151','#c5ce87','#89a751','#8ea777'])).multiplyScalar(.68+1.48*(u-.63)),[rn(-1.4,1.4),ang,rn(-1,1),'YXZ'],true,true,1)
  }
  }
  }
@@ -171,4 +171,3 @@ function city(){
  post(118,22.96,-119,.14,1.9,'#3e3e37')
  flush()
 }
-

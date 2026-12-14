@@ -37,6 +37,9 @@ function glassTexture(idx){
  c.fillStyle='rgba(18,30,41,.25)';c.fillRect(0,0,w,12);c.fillRect(0,0,7,h)
  c.fillStyle='rgba(234,245,249,.72)';c.fillRect(0,46,w,5);for(let j=1;j<4;j++)c.fillRect(w*j/4-1,0,3.5,46)
  if(idx!==3)for(let x of [0,w-43]){c.fillRect(x,h-73,43,2);for(let i=0;i<5;i++)c.fillRect(x+3+i*9,h-73,1.5,73)}
+ const recess=c.createLinearGradient(0,0,0,39)
+ recess.addColorStop(0,'#0c1e37a3');recess.addColorStop(1,'#0c1e3700')
+ c.fillStyle=recess;c.fillRect(0,0,w,39)
  })
 }
 function ri(l,h){return Math.floor(rn(l,h))}
@@ -53,8 +56,9 @@ function win(x,y,z,w,h,a=0,style=0){
  function panel(u,v,depth,W,H,D,C){box(x+dx*depth+ox*u,y+v,z+dz*depth+oz*u,W,H,D,C,a,false)}
  let c=style===1?'#b7a7a0':style===2?'#f8f3e2':'#ecebe1'
  panel(0,0,.018,w+.17,h+.18,.065,'#553b3c')
- panel(0,-.025,.057,w+.056,h+.04,.04,c)
- facade(x+dx*.082,y-.025,z+dz*.082,w-.07,h-.085,a,pick(windowMats))
+ // Keep glass and frame separated even at the far end of the pitch.
+ panel(0,-.025,.055,w+.056,h+.04,.02,c)
+ facade(x+dx*.087,y-.025,z+dz*.087,w-.07,h-.085,a,pick(windowMats))
  let n=w>2.9?4:w>1.55?3:2
  for(let j=1;j<n;j++)panel(w*(j/n-.5),-.025,.097,.047,h,.05,c)
  panel(0,h*.27-.025,.097,w,.045,.05,c)
@@ -88,7 +92,7 @@ function building(x,z,w,d,h,color,y=0,base='#464046',reg=true){
  box(x,y+h+.025,z,w-.46,.06,d-.46,'#879397',0,false)
  if(reg)mapBlocks.push([x,z,w,d,color])
  solid(x,z,w+.35,d+.35,h+y)
- for(let s of [-1,1]){shade(x,y+.019,z+s*d/2,w*1.45,5);shade(x+s*w/2,y+.019,z,4,d*1.3)}
+ for(let s of [-1,1]){shade(x,y+.044,z+s*d/2,w*1.45,5);shade(x+s*w/2,y+.044,z,4,d*1.3)}
  box(x,y+h+.08,z,w-.55,.045,d-.55,'#eef4fb',0,false,flat,2)
 }
 function trim(x,z,w,d,y=0,hei=3.52){
@@ -209,4 +213,3 @@ function southSchool(){
  grid(cx,61.56,0,25,3.36,5,2.02,1.85)
  flush()
 }
-

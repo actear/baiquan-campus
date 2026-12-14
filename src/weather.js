@@ -1,8 +1,8 @@
 // Sky light, lit surfaces and precipitation. All motions use world metres.
 let weather=0
 const ambients=[
- ['#0963b8','#cceaff','#fffefa','#fff0ce',[-.75,.785,.65],2.94,1.22,'#cee3f1',.00364,-.015],
- ['#2a4083','#ffbe79','#ffc889','#ff9b4e',[-1,.204,.077],3.36,1.01,'#ffc99c',.00455,.007],
+ ['#1b66ab','#dfedfa','#fffefa','#ffedc9',[-.77,.63,.57],3.17,1.10,'#d3e4ef',.00304,-.026],
+ ['#354e88','#ffcd96','#ffc889','#ffab66',[-1,.204,.077],3.40,1.05,'#ffc99c',.00416,.007],
  ['#718aaf','#e7ecff','#e8f2ff','#fff0df',[-.9,.58,.3],1.28,1.85,'#c4d9f5',.00773,.085],
  ['#243553','#8da4b7','#8491a2','#c2d1e3',[-.4,.46,-.7],.43,1.18,'#8398aa',.00765,.226]
 ]
@@ -144,8 +144,18 @@ function addLightPools(){
      float snowCap=smoothstep(${m===pineMat?'0.17,0.85':'0.53,0.925'},up);
      diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.76,.85,.96),snowCap*${m===pineMat?'.82':'.98'});
     }`)
+   if(m===plaster){
+    s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',`
+     #include <map_fragment>
+     // The plaster texture repeats four times vertically on each block.
+     float elevation=vMapUv.y*.25;
+     float atFoot=1.-smoothstep(.0,.23,elevation);
+     float atCornice=smoothstep(.96,1.,elevation);
+     diffuseColor.rgb*=1.-vec3(.3,.26,.19)*atFoot-.18*atCornice;
+    `)
+   }
   }
-  m.customProgramCacheKey=()=>m===pineMat?'pineCap':'whiteCap'
+  m.customProgramCacheKey=()=>m===plaster?'schoolWall':m===pineMat?'pineCap':'whiteCap'
  }
  let lantern=radialMap([[0,1],[.065,.85],[.18,.33],[.47,.088],[1,0]])
  let beam=radialMap([[0,.7],[.29,.59],[.67,.26],[1,0]])
@@ -156,16 +166,32 @@ function addLightPools(){
   let m=obj(quad,pool,p[0],b[1]+.075,p[2],[-PI/2,0,0]);m.scale.set(8.6,9.6,1)
   pools.push(o,m)
  }
- // Snow rests on the high edges, with the field markings left legible for play.
- for(let m of [...glass,...windowMats].filter((v,i,a)=>a.indexOf(v)===i)){
+ // Window light is strongest near the ceiling and attenuated by the drapes.
+ for(let m of [...windowMats,blueglass]){
   m.onBeforeCompile=s=>{
    s.uniforms.localSun=skyUniforms.dir;s.uniforms.phaseSky=skyUniforms.climate
-   s.fragmentShader='uniform vec3 localSun;uniform float phaseSky;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+   s.uniforms.cloudMap=skyUniforms.atlas;s.uniforms.cloudTime=skyUniforms.time
+   s.fragmentShader='uniform vec3 localSun;uniform float phaseSky,cloudTime;uniform sampler2D cloudMap;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`
+    #include <emissivemap_fragment>
+    float paneLight=.42+.74*smoothstep(.04,.78,vMapUv.y);
+    float curtain=smoothstep(.11,.38,diffuseColor.r);
+    totalEmissiveRadiance*=paneLight*(1.-.48*curtain);
+    totalEmissiveRadiance*=1.+.32*exp(-abs(vMapUv.y-.72)*28.);
+   `).replace('#include <opaque_fragment>',`
     vec3 look=normalize(vViewPosition);
     vec3 sunlight=normalize(mat3(viewMatrix)*localSun);
-    float glint=pow(max(0.,dot(reflect(-look,normal),sunlight)),39.);
-    vec3 skyBounce=phaseSky==1.?vec3(1.,.46,.145):vec3(.47,.71,.99);
-    outgoingLight+=skyBounce*(.36*pow(1.-abs(dot(look,normal)),3.)+glint*1.36)*(.35+.65*vMapUv.y);
+    vec3 bounce=reflect(-look,normal);
+    float glint=pow(max(0.,dot(bounce,sunlight)),64.);
+    vec3 outside=(vec4(bounce,0.)*viewMatrix).xyz;
+    float horizon=smoothstep(-.11,.31,outside.y);
+    vec2 coord=outside.xz/(max(outside.y,0.)+.09)*vec2(.107,.089);
+    float clouds=texture2D(cloudMap,coord+vec2(.3,.79)+cloudTime*vec2(.00089,.00021)).r;
+    float grazing=pow(max(0.,1.-abs(dot(look,normal))),3.);
+    vec3 skyBounce=phaseSky==1.?vec3(1.,.46,.145):phaseSky==3.?vec3(.27,.4,.54):vec3(.43,.69,.99);
+    vec2 edge=min(vMapUv,1.-vMapUv);
+    outgoingLight*=.74+.26*smoothstep(.0,.088,min(edge.x,edge.y));
+    vec3 reflection=mix(skyBounce,vec3(.92,.94,1.),.54*smoothstep(.46,.67,clouds));
+    outgoingLight+=reflection*(.156*horizon+.31*grazing+glint*1.28)*(.46+.54*vMapUv.y);
     #include <opaque_fragment>`)
   }
   m.customProgramCacheKey=()=>'schoolGlass'
@@ -181,16 +207,15 @@ function light(mode){
  u.climate.value=mode;u.dir.value.set(...d).normalize();sun.position.copy(u.dir.value).multiplyScalar(290)
  sun.color.set(sunC);sun.intensity=int;hemi.intensity=h
  hemi.color.set(['#d6ecff','#beb9ff','#d1e2ff','#b2cde8'][mode])
- hemi.groundColor.set(['#ffdcbb','#e88568','#deeaff','#7b95b0'][mode])
+ hemi.groundColor.set(['#eed2bf','#e89974','#deeaff','#7b95b0'][mode])
  scene.fog.color.set(fog);scene.fog.density=density
  flake.visible=mode===2;drizzle.visible=mode===3
  snowOnly.forEach(o=>o.visible=flake.visible);summerOnly.forEach(o=>o.visible=!flake.visible)
  pools.forEach(o=>{o.visible=mode!==0;o.material.opacity=(o.isSprite?1.08:.24)*[0,.58,.72,1][mode]})
  lampGlows.forEach((m,i)=>{
-  const w=m===bulb?[.09,3.2,4.,4.6][mode]:[0,.69,.75,1.07][mode]*(1-.16*(i%3))
+  const w=m===bulb?[.09,3.2,4.,4.6][mode]:[0,.88,.86,1.17][mode]*(1-.16*(i%3))
   m.emissive.set('#ffb05d').multiplyScalar(w)
  })
  pineMat.emissive.set(mode===2?'#39485a':'#07150d')
  renderer.shadowMap.needsUpdate=true
 }
-

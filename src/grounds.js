@@ -75,12 +75,27 @@ function sports(){
  if(fill){c.fillStyle=fill;c.fill()}
  if(stroke){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke()}
  }
- capsule(27.9,'#a14a43');capsule(27.56,'#bc584d')
+ capsule(27.9,'#923e34');capsule(27.56,'#b55145')
+ for(let j=0;j<6;j++){
+  const mid=20.55+(j+.5)*1.143
+  capsule(mid,null,'rgba(255,188,139,'+(.115-.012*j)+')',.73)
+  capsule(mid-.48,null,'#73282127',.11)
+ }
  for(let j=0;j<=6;j++)capsule(20.55+j*1.143,null,'#fff0de',.066)
  capsule(20.3,'#466a42','#3a4037',.22)
  c.save();c.clip()
  for(let j=-13;j<=13;j++){
- c.fillStyle=j%2?'#509039':'#6ea643';c.fillRect(j*5,-21,5.02,42)
+ c.fillStyle=j%2?'#45834b':'#609850';c.fillRect(j*5,-21,5.02,42)
+ }
+ const blade=c.createLinearGradient(0,-21,0,21)
+ blade.addColorStop(0,'#153e353d');blade.addColorStop(.5,'#c5da740f');blade.addColorStop(1,'#0d52352e')
+ c.fillStyle=blade;c.fillRect(-62,-21,124,42)
+ // Worn grass at each goal mouth, baked under the markings.
+ for(const sign of [-1,1]){
+  c.save();c.translate(sign*42.7,0);c.scale(1,1.8)
+  const scuff=c.createRadialGradient(0,0,0,0,0,3.1)
+  scuff.addColorStop(0,'#b89658a0');scuff.addColorStop(.48,'#caa86558');scuff.addColorStop(1,'#dbba8400')
+  c.fillStyle=scuff;c.fillRect(-4,-4,8,8);c.restore()
  }
  for(let j=0;j<19000;j++){
  c.fillStyle=rand()<.5?'#294f2416':'#cbef890f';c.fillRect(rn(-62,62),rn(-21,21),rn(.012,.055),rn(.08,.44))
@@ -133,4 +148,3 @@ function sports(){
  }
  flush()
 }
-
