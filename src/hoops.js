@@ -34,10 +34,10 @@ function throwHoop(){
 }
 function hoopUpdate(dt){
  let m=match
- cam.position.set(pose.x,1.6,pose.z);cam.rotation.set(.21,-PI/2,0,'YXZ')
+ cam.position.set(pose.x,courtY+1.6,pose.z);cam.rotation.set(.21,-PI/2,0,'YXZ')
  cam.fov=cam.aspect<.82?66:51;cam.updateProjectionMatrix()
  if(m.done||modal)return
- let x=121.14,y=1.6,z=5.2
+ let x=121.14,y=courtY+1.6,z=5.2
  if(!m.air){
  m.time+=dt;m.phase=.46*sin(m.time*(1.68+m.shot*.19)-1.4+m.shot*.75)
  $('meter').firstElementChild.style.left=(50+100*m.phase)+'%'
@@ -48,15 +48,15 @@ function hoopUpdate(dt){
  let after=Math.max(0,m.elapsed-1.24)
  x=mix(121.14,126.46,t)
  z+=t*m.off
- y=mix(1.6,3.11,t)+7.15*t*(1-t)
+ y=mix(courtY+1.6,courtY+3.11,t)+7.15*t*(1-t)
  basketball.rotation.z+=dt*11
  if(after>0){
  
  x+=m.hit?after*.23:Math.min(.16,after*3.1)-Math.max(0,after-.05)*2.7
  z+=after*(m.hit?.09:1.52)*Math.sign(m.off)
  let rise=m.hit?-4.45:Math.abs(m.off)<.31?1.8:-2.62
- y=3.11+rise*after-4.9*after*after
- if(y<=.18)y=.18+.41*Math.abs(sin((.18-y)*.81))
+ y=courtY+3.11+rise*after-4.9*after*after
+ if(y<=courtY+.18)y=courtY+.18+.41*Math.abs(sin((courtY+.18-y)*.81))
  if(m.air===1){
  m.air=2;m.shot++
  if(m.hit){m.goals++;chime()}else tone(178,.1,.07,83)
@@ -73,7 +73,7 @@ function hoopUpdate(dt){
  hoopStats()
  }
  }
- basketball.position.set(x,y,z);ballShadow.position.set(x,.086,z);ballShadow.scale.set(.59,.48,1)
+ basketball.position.set(x,y,z);ballShadow.position.set(x,courtY+.086,z);ballShadow.scale.set(.59,.48,1)
 }
 function challenge(){if(nearest===6||nearest===7)beginHoops();else beginMatch()}
 $('hoopgame').onclick=beginHoops

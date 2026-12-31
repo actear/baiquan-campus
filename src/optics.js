@@ -169,12 +169,13 @@ function renderWorld(){
  const w=view.width,h=view.height
  cam.updateMatrixWorld()
  if(frameTarget.width!==w||frameTarget.height!==h){
-  frameTarget.setSize(w,h);glowTarget.setSize(Math.ceil(w/4),Math.ceil(h/4))
+  const glowDiv=mobile||software?5:4
+  frameTarget.setSize(w,h);glowTarget.setSize(Math.ceil(w/glowDiv),Math.ceil(h/glowDiv))
   const q=mobile||software?.4:.62
   reflection.setSize(Math.ceil(w*q),Math.ceil(h*q))
   opticsUniforms.dim.value.set(w,h)
  }
- const level=cam.position.y<7&&floorY(cam.position.x,cam.position.z)<-.85?-1.44:0
+ const fy=floorY(cam.position.x,cam.position.z),level=cam.position.y<7?(fy<-.85?-1.44:fy>.5?courtY:0):0
  opticsUniforms.level.value=level
  if(weather===3)mirrorPass(level)
  opticsUniforms.inversePV.value.multiplyMatrices(cam.matrixWorld,cam.projectionMatrixInverse)

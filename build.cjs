@@ -8,7 +8,7 @@ const modules = [
   'icons', 'points', 'motion', 'game', 'hoops', 'weather', 'optics', 'app', 'cinema'
 ]
 const read = file => fs.readFileSync(path.join(__dirname, file), 'utf8')
-const source = modules.map(name => read('src/' + name + '.js')).join('\n')
+const source = modules.map(name => read('src/' + name + '.js')).join('\n').replace('__WEST_GLB_B64__', fs.readFileSync(path.join(__dirname, 'src/west-gate-detail.glb')).toString('base64')).replace('__NORTH_GLB_B64__', fs.readFileSync(path.join(__dirname, 'src/north-detail.glb')).toString('base64')).replace('__DEER_GLB_B64__', fs.readFileSync(path.join(__dirname, 'src/deer.glb')).toString('base64')).replace('__MAIN_GATE_GLB_B64__', fs.readFileSync(path.join(__dirname, 'src/main-gate-detail.glb')).toString('base64'))
 const script = esbuild.buildSync({
   stdin: { contents: source, resolveDir: __dirname },
   bundle: true,

@@ -21,50 +21,72 @@ function courts(){
  c.fillStyle='#ddebe9';c.fillRect(0,0,w,h);c.strokeStyle='#135f49';c.lineWidth=12;c.strokeRect(5,5,w-10,h-10);c.lineWidth=9;c.strokeRect(w/2-85,128,170,123)
  }),{side:T.DoubleSide})
  let rim=new T.TorusGeometry(.23,.021,6,24)
- patch(114,13.7,32,69,.035,'#ba664a')
+ patch(114,13.7,32,69,courtY+.035,'#ba664a')
  for(let n=0;n<4;n++){
  let z=-11.8+17*n
- ground(114,z,30,16.4,.063,'#fff',m)
+ ground(114,z,30,16.4,courtY+.063,'#fff',m)
  for(let s of [-1,1]){
  const X=d=>114+s*d
  let x=X(15.36)
- box(x,.19,z,1.08,.34,1.17,green);solid(x,z,1.14,1.23,3.9)
- box(x,1.46,z,.19,2.74,.23,green)
- rod([x,2.64,z],[X(12.82),3.02,z],.164,green,true,true)
- rod([X(15.67),.47,z],[X(14.87),2.65,z],.12,green,true,true)
- for(let dz of [-.52,.52]){rod([X(14.02),2.76,z],[X(12.84),3.86,z+dz],.037,green);rod([X(14.8),2.69,z],[X(12.84),3.11,z+dz],.04,green)}
- box(X(12.83),3.47,z,.083,1.08,1.82,green)
- facade(X(12.77),3.47,z,1.8,1.06,-s*PI/2,board)
- put(rim,flat,X(12.46),3.11,z,1,1,1,'#f05422',[-PI/2,0,0])
+ box(x,courtY+.19,z,1.08,.34,1.17,green);solid(x,z,1.14,1.23,3.9)
+ box(x,courtY+1.46,z,.19,2.74,.23,green)
+ rod([x,courtY+2.64,z],[X(12.82),courtY+3.02,z],.164,green,true,true)
+ rod([X(15.67),courtY+.47,z],[X(14.87),courtY+2.65,z],.12,green,true,true)
+ for(let dz of [-.52,.52]){rod([X(14.02),courtY+2.76,z],[X(12.84),courtY+3.86,z+dz],.037,green);rod([X(14.8),courtY+2.69,z],[X(12.84),courtY+3.11,z+dz],.04,green)}
+ box(X(12.83),courtY+3.47,z,.083,1.08,1.82,green)
+ facade(X(12.77),courtY+3.47,z,1.8,1.06,-s*PI/2,board)
+ put(rim,flat,X(12.46),courtY+3.11,z,1,1,1,'#f05422',[-PI/2,0,0])
  for(let k=0;k<12;k++){
  let a=k*PI/6
- for(let t of [-1,1])rod([X(12.46)+.226*cos(a),3.1,z+.226*sin(a)],[X(12.46)+.142*cos(a+t),2.74,z+.142*sin(a+t)],.006,'#e5e9de',false,true)
+ for(let t of [-1,1])rod([X(12.46)+.226*cos(a),courtY+3.1,z+.226*sin(a)],[X(12.46)+.142*cos(a+t),courtY+2.74,z+.142*sin(a+t)],.006,'#e5e9de',false,true)
  }
- shade(x,.081,z,2.4,2.4)
+ shade(x,courtY+.081,z,2.4,2.4)
  }
  }
- // A fence separates the tree walk from the track.
- for(let [a,b] of [[-48,-28],[-21,2],[8,36],[42,62]]){
- rail(87,a,87,b,0,1.67);solid(87,(b+a)/2,.15,b-a,1.68)
+
+ // Raised platform: tree walk, courts and the buildings east of the
+ // fence all share one level, about eight steps above the track.
+ // Narrow stairway at the north end, long wide stairway at the south.
+ patch(92.5,16,11,92,courtY+.02,'#8b8b88')
+ patch(112.5,-61,115,26,courtY+.015,'#8f8f8c')
+ patch(134.5,-34,71,28,courtY+.015,'#8f8f8c')
+ patch(150,21,40,82,courtY+.015,'#8f8f8c')
+ patch(114,53,43,18,courtY+.015,'#8f8f8c')
+ patch(114,-24.4,32,7.2,courtY+.015,'#8f8f8c')
+ box(86.9,courtY/2,4,.28,courtY,64,'#a89f92');solid(86.9,4,.34,64,courtY+.4)
+ box(54.9,courtY/2,-61,.28,courtY,26,'#a89f92');solid(54.9,-61,.34,26,courtY+.4)
+ for(let [zc,w] of [[50,28]]){
+  for(let i=0;i<8;i++){
+   let top=(i+1)*courtY/8
+   box(84.2+(i+.5)*.35,top/2,zc,.37,top,w,'#b3aa9c')
+   box(84.2+(i+.5)*.35,top-.012,zc,.37,.024,w,'#c9c0ae')
+  }
+  for(let t of [-1,1])box(85.6,courtY/2+.14,zc+t*(w/2+.08),2.9,courtY+.28,.16,'#a89f92')
  }
- box(80,.333,-41,38,.74,26,'#82817d')
- for(let i=0;i<4;i++)box(80,(i+1)*.18-.105,-28.2-i*.4,38,.21,.42,'#b4aea4')
- for(let a of [61,99]){rail(a,-55,a,-28,.72,1.2);solid(a,-41.5,.23,27,1.92)}
- box(69,1.52,-54.1,21,3.43,.32,'#e5c784')
+ // A fence separates the tree walk from the track, continuous except
+ // at the two stairways.
+ rail(87,-28,87,36,courtY,1.67);solid(87,4,.15,64,courtY+1.68)
+ box(80,courtY/2,-41,38,courtY,26,'#8f8f8c')
+ patch(80,-41,38,26,courtY+.02,'#8f8f8c')
+ box(74,courtY/2,-27.9,26,courtY,.28,'#a89f92');solid(74,-27.9,26,.34,courtY+.4)
+ for(let i=0;i<8;i++){let top=(i+1)*courtY/8;box(58.2+(i+.5)*.35,top/2,-34.1,.37,top,4,'#b3aa9c');box(58.2+(i+.5)*.35,top-.012,-34.1,.37,.024,4,'#c9c0ae')}
+ for(let t of [-1,1])box(59.6,courtY/2+.14,-34.1+t*2.08,2.9,courtY+.28,.16,'#a89f92')
+ for(let [a,b] of [[-55,-36.1],[-32.1,-28]]){rail(61,a,61,b,courtY,1.2);solid(61,(a+b)/2,.23,b-a,courtY+1.2)}
+ box(69,courtY+1.52,-54.1,21,3.43,.32,'#e5c784')
  flush()
 }
 function gazebo(){
  // A hipped roof with rising corners, ridged tiles and timber lattice.
- const x=-24,z=-64,c='#682e23',wood='#773727',edge='#52231c'
- box(x,.073,z,4.35,.145,4.35,'#a2876b')
- for(let i=-9;i<=9;i++)box(x+i*.213,.165,z,.207,.074,4.13,'#7d432f')
+ const x=-83,z=-64.4,c='#682e23',wood='#773727',edge='#52231c'
+ box(x,low+.073,z,4.35,.145,4.35,'#a2876b')
+ for(let i=-9;i<=9;i++)box(x+i*.213,low+.165,z,.207,.074,4.13,'#7d432f')
  for(let s of [-1,1])for(let t of [-1,1]){
- box(x+s*1.95,1.86,z+t*1.95,.23,3.42,.23,c)
+ box(x+s*1.95,low+1.86,z+t*1.95,.23,3.42,.23,c)
  solid(x+s*1.95,z+t*1.95,.24,.24,3.5)
  }
  for(let j=0;j<4;j++){
  let a=PI*j/2
- const pt=(u,y,d)=>[x+u*cos(a)+d*sin(a),y,z+d*cos(a)-u*sin(a)]
+ const pt=(u,y,d)=>[x+u*cos(a)+d*sin(a),y+low,z+d*cos(a)-u*sin(a)]
  box(...pt(0,3.36,1.95),4.48,.21,.25,c,a)
  box(...pt(0,2.94,1.95),3.92,.135,.14,wood,a)
  for(let k=-11;k<=11;k++)for(let r of [-1,1])rod(pt(k*.152-r*.147,2.99,1.95),pt(k*.152+r*.147,3.32,1.95),.06,c,false,true)
@@ -73,7 +95,7 @@ function gazebo(){
  box(...pt(0,1.17,1.91),3.7,.096,.127,wood,a)
  solid(...[pt(0,1,1.69)[0],pt(0,1,1.69)[2]],j%2?.42:3.67,j%2?3.67:.42,1.22)
  for(let u=-8;u<=8;u++)box(...pt(u*.204,.89,1.895),.056,.5,.056,c)
- for(let u of [-1,1])box(...pt(u*1.34,.39,1.72),.1,.56,.1,c)
+ for(let u of [-1,1])box(...pt(u*1.34,.33,1.72),.12,.66,.12,c)
  }
  function roof(u,t,dy=0){return pt(u*t*2.46,4.92-1.75*t+.35*t*t+.17*Math.pow(Math.abs(u)*t,6)+dy,t*2.46)}
  let vertices=[]
@@ -91,12 +113,12 @@ function gazebo(){
  snowOnly.push(obj(g,new T.MeshLambertMaterial({color:'#f6f9ff',side:T.DoubleSide}),0,.056,0))
  tube([roof(1,0,.04),roof(1,.7,.055),roof(1,.99,.072),roof(1,1.09,.24)],.074,edge)
  }
- post(x,5.04,z,.112,.34,c);ball(x,5.27,z,.105,.135,.105,c)
- box(x,.89,z,.88,.097,.88,wood)
- for(let s of [-1,1])for(let t of [-1,1])box(x+s*.3,.53,z+t*.3,.066,.76,.066,c)
- solid(x,z,.93,.93,1);shade(x,.021,z,8,7);mapBlocks.push([x,z,5,5,wood])
- for(let i=0;i<16;i++)put(blob,flat,rn(-12,-8),.36,-64+rn(-1.9,1.9),rn(.55,1.34),rn(.47,1.81),rn(.66,1.32),pick(['#6a7068','#898878','#797561']),rn(0,6))
- solid(-10,-64,5.6,5.35,2.1)
+ post(x,low+5.04,z,.112,.34,c);ball(x,low+5.27,z,.105,.135,.105,c)
+ box(x,low+.89,z,.88,.097,.88,wood)
+ for(let s of [-1,1])for(let t of [-1,1])box(x+s*.3,low+.53,z+t*.3,.066,.76,.066,c)
+ solid(x,z,.93,.93,1);shade(x,low+.021,z,8,7);mapBlocks.push([x,z,5,5,wood])
+ for(let i=0;i<16;i++)put(blob,flat,rn(9,14),.36,-61.5+rn(-.6,.6),rn(.55,1.34),rn(.47,1.81),rn(.66,1.32),pick(['#6a7068','#898878','#797561']),rn(0,6))
+ solid(11.5,-61.5,5.6,1.8,2.1)
  flush()
 }
 

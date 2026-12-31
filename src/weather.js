@@ -85,7 +85,7 @@ sky.renderOrder=9
 function precipitation(isRain){
  const g=new T.InstancedBufferGeometry(),plane=new T.PlaneGeometry(1,1)
  g.index=plane.index;g.attributes.position=plane.attributes.position;g.attributes.uv=plane.attributes.uv
- const count=isRain?11200:14200
+ const count=Math.round((isRain?11200:14200)*(mobile?.78:1))
  let state=1995
  let data=Float32Array.from({length:count*4},()=>((state=(Math.imul(state,1664525)+1013904223)>>>0)/4294967296))
  g.setAttribute('aSeed',new T.InstancedBufferAttribute(data,4));g.instanceCount=count

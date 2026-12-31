@@ -5,14 +5,14 @@ const places=[
  ['北教学楼','flag',[-13,-11,-4,10.1,-34],[-1,-9,-4,10.4,-35],[-4,-32],15,'从升旗台望向北楼，能看见两条白色横带之间的金色校名。'],
  ['足球场','ball',[-48,21,-5,10,-31],[-45,28,10,5,-9],[13,4],26,'站在弯道看向操场。想试试脚法，可以退出导览，参加五球点球挑战。'],
  ['南侧楼群','school',[4,-15,2,8.2,43],[25,-13,20,9.4,43],[19,44],17,'两座红楼沿跑道排开，一座有白色挑檐，另一座有蓝色玻璃和屋顶空廊。'],
- ['林荫路','tree',[92.25,-20,92.3,2.51,7],[92.45,-6,92.6,2.03,20],[92,-8],14,'顺着黑色栏杆往前走，右手边是操场，透过左边的树干能看到篮球架。'],
- ['篮球场','hoop',[107.6,-12,118,3,29],[112,-5,126,2.68,7],[116,21],22,'绿色球架沿林荫路一字排开。退出导览，在这里试试定点投篮。'],
+ ['林荫路','tree',[92.25,-20,92.3,3.71,7],[92.45,-6,92.6,3.23,20],[92,-8],14,'顺着黑色栏杆往前走，右手边是操场，透过左边的树干能看到篮球架。'],
+ ['篮球场','hoop',[107.6,-12,118,4.2,29],[112,-5,126,3.88,7],[116,21],22,'绿色球架沿林荫路一字排开。退出导览，在这里试试定点投篮。'],
  ['体育馆','gym',[120.34,5.63,133,5.2,20],[121.8,14.5,133,5.4,26],[146,18],12,'从篮球场往东看，灰色建筑沿球场延伸。顺着台阶走，可以看清白色窗框和屋檐。'],
- ['木凉亭','pavilion',[-14.13,-64,-24,2.47,-64],[-17.68,-63.25,-24,2.27,-64],[-24,-64],10,'沿楼后的小路走到木凉亭。试着切换到雪天，看积雪落在翘起的屋檐上。']
+ ['木凉亭','pavilion',[-73,-64.4,-83,.5,-64.4],[-76,-63,-83,.5,-64.4],[-83,-64.4],10,'沿楼后的小路走到木凉亭。试着切换到雪天，看积雪落在翘起的屋檐上。']
 ].map(([title,key,view,end,pin,r,desc],i)=>({title,key,view,end,pin,r,desc,i}))
 const readStore=(k,def)=>{try{return JSON.parse(localStorage.getItem('bq46-'+k))??def}catch{return def}}
 function persist(k,v){try{localStorage.setItem('bq46-'+k,JSON.stringify(v))}catch{}}
-let found=new Set(readStore('stamps',[]).filter(i=>places[i])),nearest=-1,player={x:0,z:0,yaw:0,pitch:0,step:0},flying=false,tour=null,match=null,modal='',flashTimer,lastPaint=-1
+let found=new Set(readStore('stamps',[]).filter(i=>places[i])),nearest=-1,player=(()=>{let q=new URLSearchParams(location.search),n=(k,d)=>{let v=parseFloat(q.get(k));return isFinite(v)?v:d};return{x:n('x',0),z:n('z',0),yaw:n('yaw',0),pitch:n('pitch',0),step:0}})(),flying=false,tour=null,match=null,modal='',flashTimer,lastPaint=-1
 const pose=player,curtain=$('shade'),keys=new Set()
 function nearestSpot(x,z){
  let best=-1,min=Infinity
@@ -75,6 +75,7 @@ function mapArt(){
  for(let i=0;i<4;i++){let z=-11.8+i*17;rect(114,z,30,15.65,'#599f95',.4);c.strokeRect(101,z-6,26,12);rect(114,z,.58,12,'#fff')}
  for(let [x,z,pine] of plantCenters)dot(x,z,pine?2:2.95,pine?'#709c75':'#9bbf79')
  for(let [x,z,w,d,color] of mapBlocks){rect(x+1,z+1,w,d,'#bfb6aa',1);rect(x,z,w,d,'#fff8ef',1);rect(x,z,w-1.65,d-1.65,color==='#a6b0b9'?'#85969e':'#bf826a',.6);rect(x,z-1,w-2,d-3,'#e1a68a',.6)}
+ rect(-159,0,10,140,'#9aa3a0');rect(-149.8,30,2.2,10,'#6b7d81');rect(-144.8,45,10,18,'#bf826a',.6);rect(-131.4,40,14.8,8,'#d8dcda',.4);rect(-131.4,50,14.8,8,'#d8dcda',.4);rect(-123,52.5,1,35,'#8b7365');rect(-120,30,6,10,'#e6ddc8')
  rect(gateX,-73,19,3,'#6b7d81');rect(-68,-17,3,3,'#8b7365');rect(-4,-28,86,2.5,'#acbf85',1)
  c.save();c.translate(168,-83);c.rotate(-.36);c.fillStyle='#37505a';c.beginPath();c.moveTo(0,-5);c.lineTo(3.4,5);c.lineTo(0,3);c.lineTo(-3.4,5);c.closePath();c.fill();c.font='bold 6px Arial';c.fillText('N',-2,11);c.restore()
 }

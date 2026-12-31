@@ -7,6 +7,8 @@
 <link rel="icon" href="data:,">
 <meta name="description" content="云游拜泉一中，从校门走到操场，看看晴天、雨天、夕阳和雪天的校园。">
 <meta property="og:title" content="云游拜泉一中">
+<meta property="og:description" content="从校门走到操场，看看晴天、雨天、夕阳和雪天的拜泉一中。">
+<meta name="twitter:card" content="summary_large_image">
 <meta property="og:image" content="https://actear.github.io/images/baiquan-campus.webp">
 <meta property="og:url" content="https://actear.github.io/baiquan/">
 <meta property="og:type" content="website">
@@ -215,6 +217,15 @@ body.projecting #view{visibility:visible;pointer-events:none}
 .turned #touchbar{bottom:var(--bot)}
 /* WebViews disagree on whether pan-y follows a rotated scroll container. */
 .turned #shade,.turned .sheet,.turned #weatherList{touch-action:auto}
+@media(pointer:coarse){
+ /* Backdrop blur over a live WebGL canvas is costly in in-app browsers. */
+ .glass{background:#fffef7f2;backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+ .dark{background:rgba(17,40,57,.86);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+ #toast{line-height:1.55}
+}
+@media(prefers-reduced-motion:reduce){
+ button{transition:none}#boot i:after{animation:none;width:100%}
+}
 @media(pointer:coarse) and (min-height:620px) and (min-width:620px){
  #book,#start,#blogLink{height:40px;min-width:106px;font-size:13px}
  #actions{gap:8px}
@@ -224,7 +235,7 @@ body.projecting #view{visibility:visible;pointer-events:none}
 <div id="boot"><b>拜泉县第一中学</b><p>正在准备校园漫游</p><i></i></div>
 <header><div id="identity"><canvas id="brand" width="256" height="256"></canvas><div><h1>拜泉县第一中学</h1><div class="sub">云逛校园<i></i><span id="location"></span></div></div></div>
 <div id="controls">
-<button class="glass pill" id="weather" title="切换天气与光照" aria-label="切换天气与光照"></button>
+<button class="glass pill" id="weather" title="切换天气与光照" aria-label="切换天气与光照" aria-haspopup="true" aria-expanded="false"></button>
 <div class="tools glass">
 <button id="sound" title="环境声" aria-label="环境声"></button>
 <button id="photo" data-ico="camera" title="拍照留念 P" aria-label="拍照留念"></button>
@@ -234,7 +245,7 @@ body.projecting #view{visibility:visible;pointer-events:none}
 </div></header>
 <div id="base">
 <button class="glass" id="mini" title="查看校园地图 M"><canvas id="miniCanvas" width="560" height="280"></canvas><span class="cap"><i data-ico="map"></i>校园地图<kbd>M</kbd></span></button>
-<div id="tips" class="dark"><span><kbd>W A S D</kbd> 移动</span><span><i data-ico="mouse"></i>拖动环顾</span><span><kbd>Shift</kbd> 奔跑</span><span><kbd>F</kbd> 俯瞰</span></div>
+<div id="tips" class="dark"><span><kbd>W A S D</kbd> 移动</span><span><i data-ico="mouse"></i>拖动环顾</span><span><kbd>Shift</kbd> 奔跑</span><span><kbd>Space</kbd> 跳跃</span><span><kbd>C</kbd> 按住蹲下</span><span><kbd>F</kbd> 俯瞰</span></div>
 <div id="actions">
 <a id="blogLink" class="pill dark" href="https://actear.github.io/" target="_blank" rel="noopener" aria-label="逛逛 actear 的博客">逛逛博客<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M6 6h12v12"/></svg></a>
 <button id="book" class="pill dark" title="打开集章册 B"><i data-ico="book"></i>集章册 <span id="tally"></span></button><button id="start" class="pill go"><i data-ico="route"></i>自动导览</button></div>
@@ -243,17 +254,17 @@ body.projecting #view{visibility:visible;pointer-events:none}
 <div id="flynote" class="dark" hidden>俯瞰模式 · 拖动环顾，滚轮缩放，再按 F 返回</div>
 <div id="prompt" hidden><button class="glass" id="stamp"></button><button class="dark" id="play" hidden><i data-ico="ball"></i>点球挑战<kbd>K</kbd></button></div>
 <div id="toast" role="status" class="dark" hidden></div>
-<div id="guide" class="dark" hidden><div id="guideText"></div><div class="row"><button class="round" id="prev" data-ico="prev" title="上一站"></button><button class="round" id="pause" title="暂停或继续"></button><button class="round" id="next" data-ico="next" title="下一站"></button><button class="round" id="end" data-ico="x" title="退出导览"></button></div><i id="band"></i></div>
-<div id="match" class="dark" hidden><div id="stats"></div><div class="row"><button id="shoot" class="pill go">射门</button><button class="round" id="quit" data-ico="x" title="退出挑战"></button></div></div>
+<div id="guide" class="dark" hidden><div id="guideText"></div><div class="row"><button class="round" id="prev" data-ico="prev" title="上一站" aria-label="上一站"></button><button class="round" id="pause" title="暂停或继续" aria-label="暂停或继续导览"></button><button class="round" id="next" data-ico="next" title="下一站" aria-label="下一站"></button><button class="round" id="end" data-ico="x" title="退出导览" aria-label="退出导览"></button></div><i id="band"></i></div>
+<div id="match" class="dark" hidden><div id="stats"></div><div class="row"><button id="shoot" class="pill go">射门</button><button class="round" id="quit" data-ico="x" title="退出挑战" aria-label="退出挑战"></button></div></div>
 <div id="goal" hidden></div><div id="reticle" hidden></div>
 <div id="shade" hidden>
 <section class="sheet" id="mapPage" hidden><div class="sheetHead"><div><h2>校园地图</h2><div class="desc">点击编号或地点，即可前往对应的观景位置。</div></div><button class="round close" data-ico="x" aria-label="关闭"></button></div>
 <div id="mapWrap"><canvas width="1500" height="750" id="bigmap"></canvas></div><div id="points"></div>
-<div class="endbar"><small>场景示意图 · 边界参考 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 贡献者</a></small><button id="aerial"><i data-ico="fly"></i>俯瞰全校</button></div></section>
+<div class="endbar"><small>场景示意图 · 边界参考 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 贡献者</a></small><button id="aerial"><i data-ico="fly"></i>俯瞰全校</button></div><p>非官方粉丝作品，仅供校友回忆与个人非商业展示，与拜泉县第一中学无关；场景为近似重建，不可用于实地导航。Three.js 以 MIT 许可使用。</p></section>
 <section class="sheet" id="bookPage" hidden><div class="sheetHead"><div><h2>一中集章册</h2><div class="desc" id="bookDesc"></div></div><button class="round close" data-ico="x" aria-label="关闭"></button></div>
 <div id="stamps"></div><div class="endbar"><button id="allmap"><i data-ico="map"></i>查看地图</button><button id="ballgame"><i data-ico="ball"></i>点球挑战</button><button id="hoopgame"><i data-ico="hoop"></i>投篮挑战</button><button id="card" hidden><i data-ico="camera"></i>保存纪念卡</button></div></section>
 <section class="sheet" id="helpPage" hidden><div class="sheetHead"><div><h2>怎么玩</h2><div class="desc">从朝阳街走进拜泉一中，找齐九枚校园印章。</div></div><button class="round close" data-ico="x" aria-label="关闭"></button></div>
-<div class="help"><div class="pair"><span><b>W A S D</b>前后左右移动</span><span><b>拖动 / ← →</b>转动视角</span><span><b>Shift</b>按住奔跑</span><span><b>F / 滚轮</b>俯瞰 / 调整视野</span><span><b>M / B</b>地图 / 集章册</span><span><b>E / P</b>盖章 / 拍照</span><span><b>K / 空格</b>球场挑战 / 出手</span><span><b>Esc</b>关闭或退出当前模式</span></div>
+<div class="help"><div class="pair"><span><b>W A S D</b>前后左右移动</span><span><b>拖动 / ← →</b>转动视角</span><span><b>Shift</b>按住奔跑</span><span><b>Space</b>自由漫游跳跃</span><span><b>C / 右下角「蹲」</b>按住蹲下，松开起身</span><span><b>F / 滚轮</b>俯瞰 / 调整视野</span><span><b>M / B</b>地图 / 集章册</span><span><b>E / P</b>盖章 / 拍照</span><span><b>K / 空格</b>球场挑战 / 出手</span><span><b>Esc</b>关闭或退出当前模式</span></div>
 <p>手机请横过来玩。如果画面倒了，把手机转到另一边。用左下摇杆移动，推到底奔跑。拖动画面环顾，轻点右下角切换俯瞰。遇到迷路或视角卡住，可打开地图回到任意一站。</p>
 <p>靠近打卡点后点击盖章。到篮球场投篮，或到操场踢点球。两种挑战也可以从集章册进入。集齐九枚印章可保存纪念卡。导览中可暂停、切换站点，退出后从当前机位继续走。拍照会自动隐藏操作栏。</p>
 <p>右上角的天气图标可切换晴天、雨天、夕阳与雪天。自由漫游时，选「光影巡游」可以重看四景。轻点画面或按空格暂停，点 × 或按 Esc 返回原位置。</p>
@@ -264,7 +275,7 @@ body.projecting #view{visibility:visible;pointer-events:none}
 <p>校园轮廓参考 <a href="https://www.openstreetmap.org/way/1232669806" target="_blank" rel="noopener">OpenStreetMap</a>（<a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 贡献者 · ODbL</a>）。楼群和场地关系参照 <a href="https://www.arcgis.com/home/webmap/viewer.html?center=126.0968,47.6093&amp;level=18&amp;basemap=satellite" target="_blank" rel="noopener">Esri World Imagery</a>，Vantor，影像日期 2025-09-06。翻修后的体育场和校门以实拍为准。</p>
 <p>其他参考包括<a href="https://www.gx211.cn/school/schoolcontent2485.shtml" target="_blank" rel="noopener">学校简介</a>、<a href="https://www.zdushi.com/news/show_2208565.html" target="_blank" rel="noopener">校友图文</a>和<a href="https://hlj.people.com.cn/n2/2021/0727/c220075-34839303.html" target="_blank" rel="noopener">教学楼建设报道</a>。场景为非官方漫游作品，不能替代实地导航。</p>
 </details><details><summary>运行与存档</summary><p>本页可离线运行，参考链接需联网。印章和最佳成绩仅保存在当前浏览器内，隐私模式或更换文件位置后可能无法保留。浏览器需支持 WebGL 2。渲染使用 Three.js，采用 MIT 许可。</p></details></div>
-<div class="endbar"><button id="backgate"><i data-ico="pin"></i>回到校门</button><button class="close">继续漫游</button></div></section>
+<div class="endbar"><button id="backgate"><i data-ico="pin"></i>回到校门</button><button class="close">继续漫游</button></div><p>非官方粉丝作品，仅供校友回忆与个人非商业展示，与拜泉县第一中学无关；场景为近似重建，不可用于实地导航。场景示意图 · 边界参考 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap 贡献者</a>（ODbL）。Three.js 以 MIT 许可使用。</p></section>
 <section class="sheet" id="photoPage" hidden><div class="sheetHead"><div><h2 id="photoTitle">校园留影</h2><div class="desc">保存照片，或在手机上长按图片保存。</div></div><button class="round close" data-ico="x" aria-label="关闭"></button></div>
 <img id="photoImg" alt="校园纪念照片"><div class="endbar"><button class="close">返回校园</button><a id="save" download="拜泉一中.png"><i data-ico="download"></i>保存图片</a></div></section>
 </div>

@@ -77,3 +77,11 @@ npm run check
 ## 开源许可
 
 项目代码采用 [MIT 许可证](./LICENSE)。游戏内嵌的 Three.js 0.171.0 保留其[原始 MIT 许可声明](./THREE-LICENSE.txt)。引用资料及学校标识的相关权利归各自权利人所有。
+
+## 声明与许可
+
+- 非官方粉丝作品，仅供校友回忆与个人非商业展示，与拜泉县第一中学无关；场景为近似重建，不可用于实地导航。
+- 参考照片只用于建模参考，原始照片、作者用户名/头像/评论截图不随项目或博客发布。
+- OpenStreetMap 数据 © OpenStreetMap contributors，ODbL 许可。
+- Three.js / esbuild 以 MIT 许可使用。
+- 不打包微软雅黑等第三方字体文件。

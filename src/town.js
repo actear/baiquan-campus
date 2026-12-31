@@ -90,17 +90,15 @@ function landscape(){
  tree(96,z+.29,rn(8.3,12.2),false,2)
  }
  for(let j=0;j<6;j++)tree(64.5+j*5.27,-39.7,rn(6.8,10.3),true,2)
- for(let j=0;j<4;j++)tree(62.9+j*5.3,-47,rn(9.6,12),false,2)
  for(let j=0;j<7;j++)tree(105+j*7.57,-34.2,rn(8,13),j%3===0,1)
  flush()
  for(let i=0;i<18;i++){
  let x=-57+6.19*i
- tree(x,-71.13,rn(9,13),i%4===0,2)
- if(Math.abs(x+24)>5&&Math.abs(x+10)>4)tree(x,-60.2,rn(7.6,10.7),i%3!==1,1)
+ if(Math.abs(x+5)>9){let th=rn(9,13),pine=i%4===0,r=th*(pine?.013:.024);if(i>0)tree(x,-73.235+r,th,pine,2)}
+ if(Math.abs(x+24)>5&&Math.abs(x+5)>9&&Math.abs(x-24.7)>4.5)tree(x,-57.9,rn(7.6,10.7),i%3!==1,1)
  }
  for(let x=-150;x<-77;x+=5.4)tree(x,-68,rn(8,13),rand()>.4,1)
- tree(-57.6,-65.45,11,true,2);tree(-77.6,-62.4,10.6,true,2)
- for(let j=0;j<7;j++)tree(-146+j*4.79,33.4,rn(8,10),j%3===0)
+ for(let j=0;j<7;j++){let th=rn(8,10);if(j>=1&&j<=3)continue;tree(-146+j*4.79,58,th,j%3===0)}
  for(let j=0;j<8;j++)tree(110+j*7.34,63,rn(8.2,11.1),j%2===0)
  flush()
  for(let i=0;i<40;i++){
@@ -109,7 +107,7 @@ function landscape(){
  if(Math.abs(x+68)>14)tree(x,-96,rn(8,12),false,0)
  }
  for(let i=0;i<18;i++){
- tree(-161,-72+i*8.25,rn(7,12),false,0)
+ tree(-166,-72+i*8.25,rn(7,12),false,0)
  if(i%2===0)tree(164,-72+i*8.25,rn(6,10),false,0)
  }
  flush()

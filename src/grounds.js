@@ -1,20 +1,33 @@
-const low=-1.44,FX=13,FZ=4.5,gateX=-68,asphalt='#838383'
+const low=-1.44,FX=13,FZ=4.5,gateX=-68,asphalt='#838383',courtY=1.2
 function floorY(x,z){
- if(z< -74)return low
+ if(z< -74)return x>=-11.5&&x<=1.5&&z>=-80?low*clamp((-74-z)/6):low
+ if(x>=-62.1&&x<=-59.5&&z>=-34.8&&z<=-30.9)return low+2.01*clamp((-31.1-z)/3.5)
+ if(x>=-62&&x<=-59.3&&z>=-60.4&&z<=-56.4)return low+2.01*clamp((z+60.2)/3.5)
+ if(x>=-62&&x<=-59.3&&z>=-56.4&&z<=-34.4)return .57
+ if(x>=-60&&x<=-54&&z>=-73&&z<=-68)return low*clamp((-54-x)/6)
  if(x< -60 && z< -23)return low+1.44*clamp((z+26.1)/3.1)
- if(x< -122 && z<26)return z>=-4&&z<=1?low+1.44*clamp((x+125.15)/3.15):low
- if(x>61&&x<99&&z< -28)return .72*clamp((-z-28)/1.6)
+ if(x>=-123&&x<=-117&&z>=25&&z<=35)return low+1.44*clamp((x+123)/6)
+ if(x< -123)return low
+ if(x>=61&&z>=-54&&z<=-28)return courtY
+ // Everything east of the fence (tree walk, courts, gym, toilet and the
+ // north-east buildings) sits on one raised platform, about eight steps
+ // above the track. A narrow stairway at the north end and a long wide
+ // one at the south end lead up through gaps in the fence.
+ if(x>84.2&&x<87&&z>=36&&z<=64)return courtY*clamp((x-84.2)/2.8)
+ if(x>58.2&&x<61&&z>=-36.1&&z<=-32.1)return courtY*clamp((x-58.2)/2.8)
+ if(x>=87&&z>=-74&&z<=62)return courtY
+ if(x>=55&&z>=-74&&z<=-48)return courtY
  return 0
 }
 function terrain(){
  patch(0,0,1020,950,-1.53,'#a5ac9c',rough,24)
  patch(7,0,329,150,low,'#b5aea0',rough,5)
- const upper=[[-60,-74],[170,-74],[170,76],[-156,76],[-156,26],[-122,26],[-122,-23],[-60,-23]]
+ const upper=[[-54,-74],[170,-74],[170,76],[-123,76],[-123,35],[-117,35],[-117,25],[-123,25],[-123,-23],[-60,-23],[-60,-68],[-54,-68]]
  const shape=new T.Shape(upper.map(([x,z])=>new T.Vector2(x,-z)))
  let g=new T.ShapeGeometry(shape),uv=g.getAttribute('uv'),p=g.getAttribute('position')
  for(let i=0;i<p.count;i++)uv.setXY(i,p.getX(i)/8,p.getY(i)/8)
  obj(g,mat(rough,{color:asphalt}),0,0,0,[-PI/2,0,0])
- box(54,-.77,-73.95,229,1.47,.25,'#adaaa0')
+ box(-36,-.77,-73.95,49,1.47,.25,'#adaaa0');box(85,-.77,-73.95,167,1.47,.25,'#adaaa0')
  box(-83,-.744,-23.08,16,1.43,.14,'#888484')
  patch(0,-85,650,21,low-.02,'#626366')
  patch(0,-77,620,6,low+.006,'#c0b8ad',fine,4)
@@ -22,7 +35,7 @@ function terrain(){
  for(let x=gateX-3;x<gateX+3;x+=.85)ground(x,-87,.45,13.55,low+.024,'#e2dfd1')
  for(let x=-140;x<140;x+=2)box(x,low+.05,-80,1.97,.13,.23,'#c5c1b6')
  patch(181,0,20,440,low-.035,'#717579')
- box(170,-.76,0,.46,1.5,151,'#b09a85')
+ box(170,-.76,0,.46,1.5,151,'#b09a85');box(58,courtY/2,-48,6,courtY,.28,'#a89f92')
  // Lower courtyard and the nine steps under the statue
  function retaining(x1,x2){
  let x=(x1+x2)/2,w=x2-x1
@@ -37,25 +50,30 @@ function terrain(){
  box(gateX,y-.028,z-.162,6.96,.06,.056,'#ddd7c8')
  }
  for(let s of [-1,1]){box(gateX+s*3.57,-.72,-24.62,.29,1.45,3.27,'#bcb3a6');solid(gateX+s*3.57,-24.62,.29,3.25,.3)}
- for(let [a,b] of [[-23,-4],[1,26]]){
- box(-122,-.73,(a+b)/2,.32,1.46,b-a,'#a8a199');rail(-122,a,-122,b,0,1.17);solid(-122,(a+b)/2,.36,b-a,1.2)
+ for(let [a,b] of [[-23,25]]){
+ box(-123,-.73,(a+b)/2,.32,1.46,b-a,'#a8a199');rail(-123,a,-123,b,0,1.17);solid(-123,(a+b)/2,.36,b-a,1.2)
  }
- for(let i=0;i<9;i++){box(-125.15+(i+.5)*.35,low+(i+1)*.16-.13,-1.5,.36,.26,5,'#b4afa6')}
- box(-139,-.73,26,34,1.45,.39,'#a8a199');rail(-156,26,-122,26,0,1.15);solid(-139,26,34,.45,1.2)
- box(-59.98,-.73,-48.5,.21,1.46,51,'#b3a394');solid(-59.98,-48.5,.3,51,1)
+ // West steps side skirts z=25/35: seal hollow sides low->0
+ box(-120,-.72,24.93,6,1.44,.14,'#a8a199');box(-120,-.72,35.07,6,1.44,.14,'#a8a199')
+ // Embedded ramp x=-60..-54, z=-73..-63, low->0; solid slices seal sides
+ for(let i=0;i<12;i++){let rx=-60+(i+.5)*.5,rh=1.44*(i+1)/12;box(rx,low+rh/2,-70.5,.52,rh,5,'#9a958c',0,false)}
+ box(-57,-.66,-70.5,6.17,.12,5,'#8f8a82',[0,0,.235],false)
+ for(let i=0;i<7;i++){let rx=-59.5+i;box(rx,low+1.44*(rx+60)/6+.07,-70.5,.18,.03,4.6,'#d8d4c8',[0,0,.235],false)}
+ patch(-57,-73.5,6,1,.001,'#838383');box(-57,-.72,-73.07,6,1.44,.14,'#b3a394');box(-57,-.72,-67.93,6,1.44,.14,'#b3a394')
+ box(-59.98,-.73,-73.5,.21,1.46,1,'#b3a394');box(-59.98,-.73,-45.5,.21,1.46,45,'#b3a394');solid(-59.98,-73.5,.3,1,1);solid(-59.98,-45.5,.3,45,1)
  // Lower paving, joints and drain strips
  for(let i=0;i<13;i++)ground(-68,-71.5+i*3.5,15.3,.021,low+.018,'#8c8479')
  for(let dx of [-4,1,6])ground(-68+dx,-49,.024,45,low+.018,'#918b82')
- for(let [x,z,w,d] of [[-27,-24.87,112,.36],[-85,32,80,.36],[41,34,80,.36],[84,1,.38,63]]){
+ for(let [x,z,w,d] of [[-15.5,-24.87,89,.36],[-49.4,32,24.8,.36],[41,34,80,.36],[84,1,.38,63]]){
  let t=canvasTex(128,64,(c)=>{c.fillStyle='#777575';c.fillRect(0,0,128,64);c.fillStyle='#2e2c29';for(let u=3;u<128;u+=13)for(let v=4;v<64;v+=19)c.fillRect(u,v,8,15)},true)
  t.repeat.set(w>.5?w*1.9:1,d>.5?d*2:1)
  ground(x,z,w,d,.022,'#f6f5fa',mat(t))
  }
  const snowMat=mat(repeatTex(fine,24,16))
- ground(5,49,315,48,.029,'#ffffff',snowMat,2)
- ground(54,-49,227,48,.029,'#ffffff',snowMat,2)
+ ground(22.5,49,279,48,.029,'#ffffff',snowMat,2);ground(-120,54,6,38,.029,'#ffffff',snowMat,2)
+ ground(56.75,-49,221.5,48,.029,'#ffffff',snowMat,2);ground(-56.75,-46.5,5.5,43,.029,'#ffffff',snowMat,2)
  ground(-86,1,70,48,.029,'#ffffff',snowMat,2)
- ground(-108,-49,94,50,low+.03,'#f8fbff',snowMat,2)
+ ground(-108,-71.2,94,5.6,low+.03,'#f8fbff',snowMat,2);ground(-108,-39.65,94,31.3,low+.03,'#f8fbff',snowMat,2);ground(-70.15,-61.85,18.3,13.1,low+.03,'#f8fbff',snowMat,2)
  ground(128,1,83,48,.029,'#ffffff',snowMat,2)
  flush()
 }
@@ -137,6 +155,7 @@ function sports(){
  }
  rod([x,2.21,FZ-3.2],[x,2.21,FZ+3.2],.064,white)
  rod([x+s*1.62,.08,FZ-3.2],[x+s*1.62,.08,FZ+3.2],.044,white)
+ solid(x+s*1.62,FZ,.15,6.4,2.2);for(let t of [-1,1])solid(x+s*.81,FZ+t*3.15,1.65,.15,2.2)
  let a=obj(new T.PlaneGeometry(6.28,2.66),meshNet(6.28,2.66),x+s*.81,1.148,FZ)
  a.rotation.order='YXZ';a.rotation.set(-.65,s*PI/2,0,'YXZ')
  for(let t of [-1,1]){

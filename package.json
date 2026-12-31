@@ -4,7 +4,8 @@
   "private": true,
   "scripts": {
     "build": "node build.cjs",
-    "check": "node build.cjs --check"
+    "check": "node build.cjs --check",
+    "check:model": "node scripts/verify-campus.mjs"
   },
   "dependencies": {
     "three": "0.171.0",

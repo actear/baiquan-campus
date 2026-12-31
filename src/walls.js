@@ -106,7 +106,7 @@ function pipes(x,z,w,base,h,n){
  }
  box(x,base+3.18,z+.11,w,.045,.065,'#765147',0,false)
 }
-const M=-4
+const M=-5
 function mainSchool(){
  let c='#d05745'
  building(M,-46,110,18,21.9,c);trim(M,-46,110,18)
@@ -209,7 +209,7 @@ function southSchool(){
  building(14.5,51.1,10.3,18.96,23.87,'#863539')
  grid(14.5,41.62,PI,2,4.77,6,2.22,1.88,0,3.52,1)
  for(let h of [7.04,14.08])box(14.5,h,41.49,10.36,1.16,.22,white)
- facade(-6,9.51,42.3,2.08,16.84,PI,blueglass)
+ facade(-6,8.5,42.3,2.08,18.84,PI,blueglass)
  grid(cx,61.56,0,25,3.36,5,2.02,1.85)
  flush()
 }

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 const $=id=>document.getElementById(id), el=(tag,cl)=>{let a=document.createElement(tag); if(cl)a.className=cl;return a}
 const PI=Math.PI, TAU=PI*2, sin=Math.sin, cos=Math.cos, V=T.Vector3, clamp=(v,l=0,h=1)=>Math.max(l,Math.min(h,v)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t),radian=PI/180
 let seed=1946

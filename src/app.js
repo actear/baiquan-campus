@@ -4,19 +4,20 @@ function weatherTo(i){
  $('weather').style.setProperty('--weather-ink',['#d88d12','#d26030','#5880b6','#307b98'][i])
  adjustRainSound()
  $('weather').innerHTML=icon(skyKeys[i])+'<span>'+skies[i]+'</span>'+icon('down')
- Array.from($('weatherList').children).forEach((node,j)=>node.classList.toggle('sel',i===j))
- $('weatherList').hidden=true
+ Array.from($('weatherList').children).slice(0,4).forEach((node,j)=>{node.classList.toggle('sel',i===j);node.setAttribute('aria-pressed',String(i===j))})
+ $('weatherList').hidden=true;$('weather').setAttribute('aria-expanded','false')
 }
 $('weather').onclick=()=>{
  $('replayLights').hidden=!!(tour||match)
  $('weatherList').hidden=!$('weatherList').hidden
+ $('weather').setAttribute('aria-expanded',String(!$('weatherList').hidden))
 }
 skies.forEach((s,i)=>{
  let b=el('button','option')
  b.innerHTML=icon(skyKeys[i])+s+'<small>'+['日光','暮色','飘雪','阵雨'][i]+'</small>'
  b.onclick=()=>weatherTo(i);$('weatherList').append(b)
 })
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('#weather,#weatherList'))$('weatherList').hidden=true})
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#weather,#weatherList')){$('weatherList').hidden=true;$('weather').setAttribute('aria-expanded','false')}})
 $('full').onclick=async()=>{
  try{
  if(document.fullscreenElement)await document.exitFullscreen()
@@ -115,6 +116,7 @@ function resize(){
 }
 window.addEventListener('resize',()=>{quiet();resize()})
 window.addEventListener('pageshow',()=>{if(sceneReady)resize()})
+window.addEventListener('orientationchange',()=>setTimeout(()=>{quiet();resize()},160))
 let time=0,then=0,frames=0,slow=0,fast=0,restoring=false,ready=false
 // Track sustained changes (especially the reflection pass in rain).
 // A longer recovery window keeps marginal devices from oscillating.
@@ -160,7 +162,7 @@ let sceneReady=false
 async function init(){
  terrain();mainSchool();southSchool();entry();sides();confucius();sports();courtyard();courts();gazebo();landscape();city()
  flush();addLightPools();resize();mapArt();weatherTo(0);updatePages();layout()
- movePose(places[3].view)
+ if(!new URLSearchParams(location.search).has('x'))movePose(places[3].view)
  updateCam(0);wind(0)
  if(software){
   const textures=new Set();scene.traverse(obj=>{let t=obj.material?.map;if(t)textures.add(t)})
@@ -168,6 +170,11 @@ async function init(){
  }
  try{if(!software)await renderer.compileAsync(scene,cam)}catch{}
  sceneReady=true
+ if(new URLSearchParams(location.search).has('x')){$('boot').hidden=true;updateCam(0);renderWorld()}
  requestAnimationFrame(render)
+ if(mobile&&!readStore('hint',0)){
+  persist('hint',1)
+  setTimeout(()=>{if(!modal&&!tour&&!match)tell('左下摇杆移动，推到底奔跑 · 拖动画面环顾 · 右上角可以换天气',5600)},1100)
+ }
 }
 requestAnimationFrame(()=>setTimeout(init,24))
