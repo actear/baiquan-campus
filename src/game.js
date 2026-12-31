@@ -99,13 +99,6 @@ function tone(freq,duration,vol=.065,to=freq,offset=0){
  o.connect(gain);gain.connect(ac.destination);o.start(now);o.stop(now+duration+.02)
 }
 function chime(){[523.25,659.25,783.99].forEach((f,i)=>tone(f,.52,.055,f,i*.097))}
-function footstep(){
- if(!soundOn)return
- let src=ac.createBufferSource(),g=ac.createGain(),f=ac.createBiquadFilter()
- src.buffer=noise;f.type='lowpass';f.frequency.value=weather===2?1100:550
- g.gain.setValueAtTime(.21,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+.13)
- src.connect(f);f.connect(g);g.connect(ac.destination);src.start(0,rn(0,3),.14)
-}
 let rainVolume
 function adjustRainSound(){
  if(!ac||!rainVolume)return

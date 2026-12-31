@@ -1,3 +1,12 @@
+let glbPending=0
+function loadGLB(source,label,setup){
+ glbPending++
+ const done=()=>{if(--glbPending===0)renderer.shadowMap.needsUpdate=true}
+ const ok=g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});if(setup)setup(g);scene.add(g.scene);done()}
+ const err=e=>{console.error(label+' GLB load failed',e);done()}
+ if(/\.glb(?:[?#]|$)/.test(source))new GLTFLoader().load(source,ok,undefined,err)
+ else new GLTFLoader().parse(Uint8Array.from(atob(source),c=>c.charCodeAt(0)).buffer,'',ok,err)
+}
 function rail(x,z,x2,z2,base=0,h=1.16,metal='#272834',dense=true){
  let len=Math.hypot(x2-x,z2-z),a=Math.atan2(-(z2-z),x2-x),n=Math.round(len/(dense?2.5:3.4))
  let part=(u,y,w,H,d=.053)=>box(mix(x,x2,u),base+y,mix(z,z2,u),w,H,d,metal,a,false)
@@ -44,7 +53,7 @@ function entry(){
  // Main gate detail GLB (Blender): guardhouse west x=-75.73, pillar east
  // x=-61.53, beam/sign/clock/retractable gates, base low. Old simple
  // geometry removed; solids kept below.
- new GLTFLoader().parse(Uint8Array.from(atob('__MAIN_GATE_GLB_B64__'),c=>c.charCodeAt(0)).buffer,'',g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g.scene);renderer.shadowMap.needsUpdate=true},e=>console.error('main gate GLB load failed',e))
+ loadGLB('__MAIN_GATE_GLB_B64__','main gate')
  solid(x+6.47,z,1.66,1.41,6)
  solid(x-7.73,z-.14,4.12,4.1,7)
  for(let s of [-1,1])solid(x+s*5-s*.42,z,2.41,.72,1.4)
@@ -65,7 +74,7 @@ function entry(){
  rail(-155,73.1,168,73.1,0,1.99,'#454043',false)
  patch(M,-46,109,17,22.02,'#1c5fd6');patch(M-49,-43,11,23,22.04,'#1c5fd6');patch(M+49,-43,11,23,22.04,'#1c5fd6')
  box(M,6.9,-56.02,9.6,4.6,.34,'#3a3f47');box(M,6.9,-56.22,9,4,.12,'#2e3d4f');box(M,3.1,-56.7,11,.35,1.2,'#3a4a5a')
- new GLTFLoader().parse(Uint8Array.from(atob('__DEER_GLB_B64__'),c=>c.charCodeAt(0)).buffer,'',g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});g.scene.position.z-=3;scene.add(g.scene);renderer.shadowMap.needsUpdate=true},e=>console.error('deer GLB',e))
+ loadGLB('__DEER_GLB_B64__','deer',g=>{g.scene.position.z-=3})
  // Batch2 rework: lawns x=-60..-27 (clipped at terrace edge x=-60) / 17..55, z=-73..-59; flower borders inside
  // the curbs; north road surface at low=-1.44 (sidewalk z=-80..-74, asphalt z=-95..-80).
  {
@@ -212,12 +221,12 @@ function entry(){
  solid(-144.8,45,10,18,3.1)
  ground(-92,1,62,46,.012,'#4a4a4c')
  // West gate detail GLB (Blender): gate x=-149.8 z=25..35, guard x=-149.8..-139.8 z=36..54, sheds x=-138.8..-124 z=36..44/46..54, base low=-1.44.
- new GLTFLoader().parse(Uint8Array.from(atob('__NORTH_GLB_B64__'),c=>c.charCodeAt(0)).buffer,'',g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(g.scene);renderer.shadowMap.needsUpdate=true},e=>console.error('north GLB load failed',e))
+ loadGLB('__NORTH_GLB_B64__','north')
  retractableGate(-5,-73.1,0,false,6.4);retractableGate(-149.8,30,low,true,5)
  solid(-9.15,-73.1,4.5,.72,1.4);solid(-0.85,-73.1,4.5,.72,1.4)
  solid(-149.8,27.0,.72,4.1,1.4);solid(-149.8,33.0,.72,4.1,1.4)
  {let gm=glass[1].clone();lampGlows.push(gm);facade(-144.8,low+1.7,35.85,2.4,1.3,PI,gm)}
- new GLTFLoader().parse(Uint8Array.from(atob('__WEST_GLB_B64__'),c=>c.charCodeAt(0)).buffer,'',g=>{g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.name==='GuardWindow')o.visible=false}});scene.add(g.scene);renderer.shadowMap.needsUpdate=true},e=>console.error('west gate GLB load failed',e))
+ loadGLB('__WEST_GLB_B64__','west gate',g=>{g.scene.traverse(o=>{if(o.isMesh&&o.name==='GuardWindow')o.visible=false})})
  // Dark roads both sides of track with green strips by buildings, per aerial.
  ground(14,-25.2,148,3.4,.012,'#4c4c4e');ground(13,35.5,150,7,.012,'#4c4c4e')
  

@@ -61,8 +61,9 @@ check('保安室 solid x=-149.8..-139.8, z=36..54',
 check('旧门/保安室/两棚代码几何已删，无重影',
   !gate.includes('building(-144.8,45') && !gate.includes('for(let cz of [40,50])') &&
   !gate.includes('ground(-136.4,29.5'))
-check('GLB 加载回调刷新阴影 shadowMap.needsUpdate=true',
-  gate.includes('scene.add(g.scene);renderer.shadowMap.needsUpdate=true'))
+check('GLB 全部加载完成后统一刷新阴影 shadowMap.needsUpdate=true',
+  gate.includes('glbPending++') && gate.includes('if(--glbPending===0)renderer.shadowMap.needsUpdate=true') &&
+  gate.includes("console.error(label+' GLB load failed',e);done()"))
 check('west-gate-detail.glb 存在于 src',
   fs.existsSync(path.join(root, 'src/west-gate-detail.glb')))
 const guardRect = { x1: -149.8, x2: -139.8, z1: 36, z2: 54 }

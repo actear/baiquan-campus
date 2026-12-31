@@ -41,14 +41,12 @@ function layout(){
  $('fly').innerHTML=icon(flying?'walk':'fly')
  jumpBtn.hidden=crouchBtn.hidden=!free;if(!free)crouchHeld=false
 }
-const jumpBtn=document.createElement('button');jumpBtn.textContent='跳';jumpBtn.style.cssText='position:fixed;right:18px;bottom:96px;z-index:99;width:52px;height:52px;border-radius:50%;border:2px solid #fff8;background:rgba(20,24,32,.55);color:#fff;font-size:16px';jumpBtn.onpointerdown=e=>{e.preventDefault();if(jumpY===0&&!flying&&!tour&&!match&&!keys.has('KeyC')&&!crouchHeld)jumpV=4.6};document.body.appendChild(jumpBtn)
-const crouchBtn=document.createElement('button');crouchBtn.textContent='蹲';crouchBtn.style.cssText='position:fixed;right:80px;bottom:96px;z-index:99;width:52px;height:52px;border-radius:50%;border:2px solid #fff8;background:rgba(20,24,32,.55);color:#fff;font-size:16px;touch-action:none'
+const jumpBtn=document.createElement('button');jumpBtn.id='jumpBtn';jumpBtn.textContent='跳';jumpBtn.setAttribute('aria-label','跳跃');jumpBtn.onpointerdown=e=>{e.preventDefault();if(jumpY===0&&!flying&&!tour&&!match&&!keys.has('KeyC')&&!crouchHeld)jumpV=4.6};stage.appendChild(jumpBtn)
+const crouchBtn=document.createElement('button');crouchBtn.id='crouchBtn';crouchBtn.textContent='蹲';crouchBtn.setAttribute('aria-label','按住蹲下')
 crouchBtn.onpointerdown=e=>{e.preventDefault();crouchBtn.setPointerCapture(e.pointerId);crouchHeld=true}
 for(let ev of ['pointerup','pointercancel','lostpointercapture'])crouchBtn.addEventListener(ev,()=>crouchHeld=false)
-document.body.appendChild(crouchBtn)
-const coordHud=document.createElement('div');coordHud.style.cssText='position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:99;background:rgba(20,24,32,.72);color:#fff;padding:4px 12px;border-radius:999px;font:13px monospace;pointer-events:none';document.body.appendChild(coordHud)
+stage.appendChild(crouchBtn)
 function visibleState(){
- coordHud.textContent='x '+pose.x.toFixed(1)+' · z '+pose.z.toFixed(1)
  const p=flying||tour||match?-1:nearestSpot(pose.x,pose.z)
  let current=areaName(pose.x,pose.z,p)
  if($('location').dataset.text!==current){$('location').dataset.text=current;$('location').innerHTML=icon('pin')+current}
@@ -125,7 +123,6 @@ function setFly(enable){
 $('fly').onclick=()=>setFly(!flying)
 $('aerial').onclick=()=>{closePage();stopGuide();stopMatch();setFly(true);pose.x=8;pose.z=71;pose.yaw=0;pose.pitch=-1.205;flyHeight=168}
 function updateCam(dt){
- let stepHeight=0
  if(tour)tourUpdate(dt)
  else if(!modal&&!match){
  const on=k=>keys.has(k)?1:0
@@ -140,21 +137,17 @@ function updateCam(dt){
  flyHeight=clamp(flyHeight+(on('KeyR')-on('KeyV'))*dt*32,36,185)
  }else if(len>.04){
  const n=Math.ceil(Math.hypot(dx,dz)/.18)
- let startX=pose.x,startZ=pose.z
  for(let j=0;j<n;j++){
  if(legal(pose.x+dx/n,pose.z))pose.x+=dx/n
  if(legal(pose.x,pose.z+dz/n))pose.z+=dz/n
  }
- let prev=pose.step;pose.step+=Math.hypot(pose.x-startX,pose.z-startZ)*(run?2.32:3.07)
- if(Math.floor(prev/PI)!==Math.floor(pose.step/PI))footstep()
- stepHeight=.024*sin(pose.step*2)
  }
  }
  if(match){matchUpdate(dt);return}
  if(!flying&&!tour&&!match&&!modal){if(keys.has('Space')&&jumpY===0&&!keys.has('KeyC')&&!crouchHeld)jumpV=4.6;if(jumpV||jumpY){jumpY+=jumpV*dt;jumpV-=12*dt;if(jumpY<=0){jumpY=0;jumpV=0}}}
  let crouchNow=!flying&&!tour&&!match&&!modal&&(keys.has('KeyC')||crouchHeld)
  eyeH+=( (crouchNow?1.05:1.7)-eyeH )*Math.min(1,dt*14)
- cam.position.set(pose.x,flying?flyHeight:floorY(pose.x,pose.z)+eyeH+stepHeight+jumpY,pose.z)
+ cam.position.set(pose.x,flying?flyHeight:floorY(pose.x,pose.z)+eyeH+jumpY,pose.z)
  cam.rotation.set(pose.pitch,pose.yaw,0,'YXZ')
  let fov=(flying?62:cam.aspect<.83?78:cam.aspect<1.25?65:57)*zoom
  if(cam.fov!==fov){cam.fov=fov;cam.updateProjectionMatrix()}
